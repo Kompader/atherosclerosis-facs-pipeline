@@ -78,7 +78,7 @@ def import_run(db,manifest,export,config_path,source,run_id,workspace=None,flowj
         raise ValueError("A real FlowJo run requires a saved workspace and version.")
     workspace_digest=sha256(workspace) if workspace else None
     manifest_digest,export_digest,config_digest=sha256(manifest),sha256(export),sha256(config_path)
-    samples={}; cohorts={}; animals=set(); sample_ids=set()
+    samples={}; cohorts={}; animals=set(); sample_ids=set(); tissues=set()
     for r in read_csv(manifest,MANIFEST_FIELDS):
         fcs_path=manifest.parent/r["fcs_file"]
         fname=fcs_path.name
@@ -91,11 +91,16 @@ def import_run(db,manifest,export,config_path,source,run_id,workspace=None,flowj
         if r["cohort_id"] in cohorts and cohorts[r["cohort_id"]]!=cohort:
             raise ValueError("Inconsistent cohort metadata.")
         cohorts[r["cohort_id"]]=cohort
+        tissues.add(r["tissue"])
         meta=read_text(fcs_path)
         samples[fname]=(r,int_count(meta["$TOT"]),sha256(fcs_path))
         animals.add(r["mouse_id"]);sample_ids.add(r["sample_id"])
     if not samples:
         raise ValueError("Manifest is empty.")
+    if len(tissues)!=1:
+        raise ValueError("One tissue type is supported per analysis run.")
+    if len(set(cohorts.values()))!=len(cohorts):
+        raise ValueError("Use one cohort per genotype/diet/week combination.")
     counts={}
     gate_list=cfg["gates"]
     for row in read_csv(export,[cfg["sample_column"]]+[g["column"] for g in gate_list]):

@@ -18,7 +18,8 @@ CREATE TABLE cohort (
   cohort_id TEXT PRIMARY KEY,
   genotype TEXT NOT NULL,
   diet TEXT NOT NULL,
-  week INTEGER NOT NULL CHECK(week >= 0)
+  week INTEGER NOT NULL CHECK(week >= 0),
+  UNIQUE(genotype,diet,week)
 );
 CREATE TABLE animal (
   mouse_id TEXT PRIMARY KEY,

@@ -21,7 +21,7 @@ Open `build/report.html` in a browser. The command creates 18 synthetic FCS 3.1 
 
 How does the composition of aortic immune cells differ across fictional 4-, 8- and 16-week Western-diet Ldlr−/− cohorts?
 
-- Six different mice per stage (three female, three male), one aortic lesion-enriched digest and one acquisition per mouse.
+- Six different mice per stage (three female, three male), one aortic lesion-enriched digest and one acquisition per mouse. One tissue type and one cohort per genotype/diet/week combination are supported per run.
 - The unit of analysis is the mouse, not a cell or event; these are independent terminal cohorts, not repeated observations.
 - Frequencies measure cell composition in a digest. They are not absolute cell counts per aorta, direct plaque area or proof of lesion progression. Absolute abundance requires validated counting and tissue normalization; disease progression also needs independent lesion burden/histology.
 - No actual animal experiment, patient data, or laboratory data is included.
@@ -113,7 +113,7 @@ erDiagram
  GATE ||--o{ ENDPOINT : denominator
 ```
 
-**Nine relational tables.** Unique keys and foreign keys prevent orphaned counts and duplicate animal/sample records. Counts are stored in long form rather than one column per population. Denominators are explicit and must be ancestors of the numerator. Each output database contains one run: a fresh directory is required for a new analysis.
+**Eight relational tables.** Unique keys and foreign keys prevent orphaned counts and duplicate animal/sample records. Counts are stored in long form rather than one column per population. Denominators are explicit and must be ancestors of the numerator. Each output database contains one run: a fresh directory is required for a new analysis.
 
 SQL views sort and aggregate the analytical data:
 
@@ -138,7 +138,7 @@ The report computes sample standard deviations from the SQL summary moments. It 
 
 ## Data validation
 
-- All required export headers and samples are present; no duplicate sample or animal keys.
+- All required export headers and samples are present; no duplicate sample or animal keys. Mixed tissue types and duplicate cohort-stage definitions are rejected.
 - The total event statistic must equal the raw FCS `$TOT`.
 - Gate counts must be finite nonnegative integers, never larger than their parent. Mutually exclusive gates cannot exceed their common parent; exhaustive Ly6G split must sum to the parent.
 - Configured QC thresholds are **illustrative only**: ≥1,000 raw events, ≥65% viable singlets and ≥100 CD45+ events.
