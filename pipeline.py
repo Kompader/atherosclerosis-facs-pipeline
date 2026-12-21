@@ -174,7 +174,7 @@ def write_csv(path,data):
         w.writerows({k:safe(v) for k,v in r.items()} for r in data)
 
 
-def render_report(db,out):
+def render_report(db,out,review=None):
     run=dict(db.execute("SELECT * FROM analysis_run").fetchone())
     qc=rows(db,"SELECT * FROM sample_qc ORDER BY week,mouse_id")
     mouse=rows(db,"SELECT * FROM mouse_endpoints ORDER BY endpoint_id,week,mouse_id")
@@ -190,7 +190,7 @@ def render_report(db,out):
     fmt=lambda v:"—" if v is None else f"{v:.2f}"
     ex=[q for q in qc if q["qc_status"]=="EXCLUDE"]
     total=len(qc);passed=total-len(ex)
-    selected=["macrophage_fraction","ly6chi_fraction","leukocyte_fraction","monocyte_fraction"]
+    selected=([r["endpoint_id"] for r in rows(db,"SELECT endpoint_id FROM endpoint ORDER BY endpoint_id")] if review is not None else ["macrophage_fraction","ly6chi_fraction","leukocyte_fraction","monocyte_fraction"])
     blocks=[]
     for endpoint in selected:
         result=[r for r in summary if r["endpoint_id"]==endpoint]
@@ -206,6 +206,7 @@ def render_report(db,out):
     meta="".join(f'<dt>{esc(k)}</dt><dd>{esc(v if v is not None else "Not applicable")}</dd>' for k,v in run.items())
     source_note=("Synthetic demonstration — generated FCS files and simulated gate counts, not an actual FlowJo analysis."
                  if run["source"]=="synthetic_demo" else "FlowJo-exported counts; report does not independently verify gating quality.")
+    review_section="" if review is None else f'<h2>Study and QC review</h2><dl><dt>Study title</dt><dd>{esc(review["study_title"])}</dd><dt>Research question</dt><dd>{esc(review["research_question"] or "Not specified")}</dd><dt>QC review</dt><dd>Operator confirmed review; exclusions retained as configured.</dd><dt>Notes</dt><dd>{esc(review["review_notes"] or "No additional notes")}</dd></dl>'
     report=f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aortic immune profiling · analysis report</title>
 <style>
 *{{box-sizing:border-box}}body{{margin:0;background:#f4f6f7;font:14px system-ui,sans-serif;color:#19313d}}main{{max-width:1100px;margin:auto;padding:35px 24px}}header{{border-bottom:3px solid #226b67;padding:0 0 20px;margin-bottom:24px}}h1{{font-size:35px;letter-spacing:-1.4px;margin:0 0 7px}}h2{{margin:30px 0 12px;letter-spacing:-.5px}}h3{{margin:0 0 15px;font-size:15px}}p{{line-height:1.6;color:#49616b}}.note{{background:#fff5df;border-left:4px solid #bd8138;padding:14px;margin:16px 0}}.metrics,.charts{{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}}.charts{{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}}article,.metric{{padding:18px;background:white;border:1px solid #d6e1e1;border-radius:8px}}.metric b{{font-size:32px;display:block;color:#226b67}}.barrow{{display:grid;grid-template-columns:130px minmax(70px,1fr) 66px;gap:9px;align-items:center;margin:12px 0;font-size:11px}}.track{{height:12px;background:#e7efee;border-radius:4px;overflow:hidden}}.track div{{height:100%;background:#226b67;border-radius:4px}}.scroll{{overflow:auto;background:white;border:1px solid #d6e1e1;border-radius:8px}}table{{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}}th,td{{padding:10px 13px;border-bottom:1px solid #e0e8e8;text-align:left}}th{{background:#e7efee}}.pass{{color:#216046;font-weight:700}}.fail{{color:#ad591e;font-weight:700}}.downloads{{display:flex;flex-wrap:wrap;gap:10px}}a{{color:#226b67}}dl{{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 15px;background:white;padding:17px;border:1px solid #d6e1e1}}dd{{margin:0;overflow-wrap:anywhere}}dt{{font-weight:600}}footer{{margin-top:32px;color:#647880}}@media print{{body{{background:white}}main{{max-width:none;padding:0}}article{{break-inside:avoid}}h2{{break-after:avoid}}tr{{break-inside:avoid}}}}@media(max-width:480px){{.charts{{grid-template-columns:1fr}}.barrow{{grid-template-columns:100px minmax(55px,1fr) 55px}}h1{{font-size:26px}}main{{padding:20px 12px}}}}
@@ -217,7 +218,7 @@ def render_report(db,out):
 <h2>Change relative to earliest stage</h2><p>Percentage-point differences relative to the earliest cohort within the same genotype and diet; cross-sectional comparison, not a longitudinal trajectory.</p><div class="scroll"><table><thead><tr><th>Endpoint</th><th>Cohort</th><th>Baseline %</th><th>Mean %</th><th>Change (pp)</th></tr></thead><tbody>{changes}</tbody></table></div>
 <h2>Quality control</h2><p>Illustrative configured thresholds: raw events ≥ {run["min_events"]}; viable singlets ≥ {run["min_live_pct"]}%; CD45+ events ≥ {run["min_cd45"]}. Flagged samples remain visible but are excluded from summaries.</p><div class="scroll"><table><thead><tr><th>Mouse</th><th>Raw events</th><th>Viable singlets %</th><th>CD45+ events</th><th>QC</th><th>Reason</th></tr></thead><tbody>{qc_rows}</tbody></table></div>
 <h2>Data exports</h2><div class="downloads">{''.join(f'<a href="{n}">{n}</a>' for n in ("sample_qc.csv","mouse_endpoints.csv","cohort_summary.csv","progression.csv","gate_frequencies.csv","acquisition_manifest.csv","provenance.json"))}</div>
-<h2>Run provenance</h2><dl>{meta}</dl><footer>Research data processing prototype · not a validated assay, instrument workflow or GMP system.</footer></main></body></html>"""
+{review_section}<h2>Run provenance</h2><dl>{meta}</dl><footer>Research data processing prototype · not a validated assay, instrument workflow or GMP system.</footer></main></body></html>"""
     (out/"report.html").write_text(report,encoding="utf-8")
     return {"samples":total,"passed":passed,"excluded":len(ex),"endpoints":len(set(r["endpoint_id"] for r in summary))}
 

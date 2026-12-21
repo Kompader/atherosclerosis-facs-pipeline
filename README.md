@@ -2,7 +2,28 @@
 
 Reproducible flow-cytometry data engineering for a fictional murine atherosclerosis study: FCS acquisition, FlowJo-mediated gating, relational SQL analysis, sample-level QC and final reporting.
 
-## Quick start
+## Guided research workbench
+
+Launch the original browser-based interface locally with Python 3.10+. There are no external Python packages or online services required.
+
+```bash
+python app.py
+```
+
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000). Use `python app.py --port 8080` if the default port is in use.
+
+The workbench guides you through six stages:
+
+1. **Study setup** — choose the synthetic demonstration or reviewed FlowJo import, record study title, run ID and research question.
+2. **Cell populations** — select any of ten predefined endpoints: leukocytes, myeloid-enriched cells, macrophages, monocytes, Ly6C-high monocytes, neutrophils, total T cells, CD4 T cells, CD8 T cells and B cells. Choose an ancestor denominator. Parent gates and the gates needed for QC are retained automatically; other unselected gates are omitted from the count export and analysis.
+3. **FlowJo preparation** — inspect the gating hierarchy and required marker set; download a count-table header template. For real data, match the actual export column names and confirm that compensation, gating and event-count export have been reviewed in FlowJo.
+4. **Data inputs** — generate the fixed fictional cohort or select the manifest, FCS files, FlowJo count CSV and workspace. Download a blank manifest template if needed. The original manifest is stored alongside a normalized local-path copy; its checksum is preserved.
+5. **Quality control** — configure illustrative event, viability and CD45 thresholds; run the SQL pipeline; review every sample's explicit QC flags and reasons.
+6. **Final report** — review mouse-weighted cohort means, sample SDs and stage contrasts. Acknowledge QC review, add notes, open the HTML report or download a ZIP with the database, selected panel configuration, CSVs and provenance.
+
+A run is stored under `build/workbench/<run-token>/` on the computer running the application. Use `--runs PATH` for a different local workspace. The report bundle excludes raw FCS data and FlowJo workspaces. The raw inputs stay in the local run directory, which should be protected according to the study's data-governance requirements. The browser uploads files only to the local server; the combined request limit is 128 MiB. Use the command-line importer for larger files. The UI does not launch FlowJo, certify gating, or infer cell identity. Review acknowledgements are not regulated electronic signatures. There is no multi-user authentication or authorisation; the server binds to loopback only and is not designed to be exposed to a network. For custom markers/gating beyond the predefined panel, use and adapt the JSON configuration through the command-line pipeline.
+
+## Command-line quick start
 
 Python 3.10+; standard library only.
 
