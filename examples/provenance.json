@@ -1,0 +1,13 @@
+{
+  "run_id": "DEMO-001",
+  "source": "synthetic_demo",
+  "panel_id": "AORTA-IMMUNE-v1",
+  "flowjo_version": null,
+  "export_sha256": "6454fc2c4f386ba157f2cda5c66d6c13396f134b4d5416e5a6f78430abc58df4",
+  "manifest_sha256": "0c769e1dc15f93d0c1f89d0f7d65cf9ba4cefda8c4cce860a81625eb147b129c",
+  "config_sha256": "7be6b223543d2de87121977a6bf7c41fe8422bbc0dd97ee6cc1d6aee53b4b975",
+  "workspace_sha256": null,
+  "min_events": 1000,
+  "min_live_pct": 65.0,
+  "min_cd45": 100
+}

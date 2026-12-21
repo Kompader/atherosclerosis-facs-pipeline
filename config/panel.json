@@ -1,0 +1,34 @@
+{
+  "panel_id": "AORTA-IMMUNE-v1",
+  "description": "Conceptual aortic digest immunophenotyping panel; marker labels, not a validated fluorochrome assignment.",
+  "channels": ["FSC-A", "FSC-H", "SSC-A", "Viability", "CD45", "CD11b", "Ly6G", "CD115", "Ly6C", "F4/80", "CD64", "CD3", "CD4", "CD8", "CD19", "NK1.1"],
+  "sample_column": "Sample",
+  "gates": [
+    {"id":"events","parent":null,"label":"All acquired events","definition":"All acquisition events","column":"All events | Count"},
+    {"id":"cells","parent":"events","label":"Cells","definition":"FSC-A / SSC-A cell region, debris excluded","column":"Cells | Count"},
+    {"id":"singlets","parent":"cells","label":"Singlets","definition":"FSC-A / FSC-H singlet region","column":"Singlets | Count"},
+    {"id":"live","parent":"singlets","label":"Live cells","definition":"Viability dye negative","column":"Live | Count"},
+    {"id":"cd45","parent":"live","label":"Leukocytes","definition":"CD45+","column":"CD45+ | Count"},
+    {"id":"myeloid","parent":"cd45","label":"Myeloid-enriched","definition":"CD11b+ CD3− CD19− NK1.1−","column":"Myeloid | Count"},
+    {"id":"neutrophils","parent":"myeloid","label":"Neutrophils","definition":"Ly6G+","column":"Neutrophils | Count"},
+    {"id":"non_neutrophils","parent":"myeloid","label":"Non-neutrophil myeloid","definition":"Ly6G−","column":"Ly6G- | Count"},
+    {"id":"monocytes","parent":"non_neutrophils","label":"Monocytes","definition":"CD115+ F4/80 low CD64 low","column":"Monocytes | Count"},
+    {"id":"ly6chi","parent":"monocytes","label":"Ly6C-high monocytes","definition":"Ly6C high within monocytes","column":"Ly6Chi | Count"},
+    {"id":"macrophages","parent":"non_neutrophils","label":"Macrophage-enriched","definition":"F4/80 high CD64+","column":"Macrophages | Count"},
+    {"id":"t_cells","parent":"cd45","label":"T cells","definition":"CD3+","column":"T cells | Count"},
+    {"id":"cd4","parent":"t_cells","label":"CD4 T cells","definition":"CD4+ CD8−","column":"CD4 T cells | Count"},
+    {"id":"cd8","parent":"t_cells","label":"CD8 T cells","definition":"CD8+ CD4−","column":"CD8 T cells | Count"},
+    {"id":"b_cells","parent":"cd45","label":"B cells","definition":"CD3− CD19+","column":"B cells | Count"}
+  ],
+  "endpoints": [
+    {"id":"leukocyte_fraction","gate":"cd45","denominator":"live","label":"Leukocytes / live cells"},
+    {"id":"macrophage_fraction","gate":"macrophages","denominator":"cd45","label":"Macrophages / CD45+"},
+    {"id":"monocyte_fraction","gate":"monocytes","denominator":"cd45","label":"Monocytes / CD45+"},
+    {"id":"ly6chi_fraction","gate":"ly6chi","denominator":"monocytes","label":"Ly6C-high / monocytes"},
+    {"id":"neutrophil_fraction","gate":"neutrophils","denominator":"cd45","label":"Neutrophils / CD45+"},
+    {"id":"cd4_fraction","gate":"cd4","denominator":"cd45","label":"CD4 T cells / CD45+"},
+    {"id":"cd8_fraction","gate":"cd8","denominator":"cd45","label":"CD8 T cells / CD45+"},
+    {"id":"b_cell_fraction","gate":"b_cells","denominator":"cd45","label":"B cells / CD45+"}
+  ],
+  "qc": {"min_events":1000,"min_live_pct":65,"min_cd45":100}
+}
