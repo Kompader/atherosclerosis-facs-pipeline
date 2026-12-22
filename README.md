@@ -64,7 +64,7 @@ flowchart LR
  I --> J[HTML report and CSV files]
 ```
 
-## Conceptual marker panel
+## Marker panel
 
 The panel is an illustrative gating design, inspired by aortic immune phenotyping literature. It is not an instrument-specific fluorochrome assignment. Real panel construction requires compatibility with the cytometer, validated antibody reagents, appropriate controls and compensation or unmixing.
 
