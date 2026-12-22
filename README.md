@@ -134,7 +134,7 @@ erDiagram
  GATE ||--o{ ENDPOINT : denominator
 ```
 
-**Eight relational tables.** Unique keys and foreign keys prevent orphaned counts and duplicate animal/sample records. Counts are stored in long form rather than one column per population. Denominators are explicit and must be ancestors of the numerator. Each output database contains one run: a fresh directory is required for a new analysis.
+ Each output database contains one run: a fresh directory is required for a new analysis.
 
 SQL views sort and aggregate the analytical data:
 
